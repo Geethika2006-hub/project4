@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Online Quiz with Instant Feedback</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        background: #fff;
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        width: 600px;
+    }
+
+    h2 {
+        text-align: center;
+        color: #2c3e50;
+    }
+
+    .question {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .options {
+        list-style-type: none;
+        padding: 0;
+    }
+
+    .options li {
+        margin-bottom: 10px;
+    }
+
+    .options input[type="radio"] {
+        margin-right: 10px;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 10px;
+        width: 100%;
+        background-color: #27ae60;
+        color: white;
+        font-size: 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #219150;
+    }
+
+    #feedback {
+        font-size: 18px;
+        font-weight: bold;
+        margin-top: 15px;
+        text-align: center;
+    }
+
+    #result {
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-top: 20px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Online Quiz</h2>
+    <div id="quiz">
+        <div class="question" id="question"></div>
+        <ul class="options" id="options"></ul>
+        <button id="submitBtn">Submit</button>
+        <div id="feedback"></div>
+    </div>
+    <div id="result"></div>
+</div>
+
+<script>
+const quizData = [
+    { q: "Question 1: What is the capital of France?", options: ["Paris", "London", "Berlin", "Madrid"], answer: 0 },
+    { q: "Question 2: Which planet is known as the Red Planet?", options: ["Earth", "Mars", "Venus", "Jupiter"], answer: 1 },
+    { q: "Question 3: What is 2 + 2?", options: ["3", "4", "5", "6"], answer: 1 },
+    { q: "Question 4: Who wrote 'Romeo and Juliet'?", options: ["Shakespeare", "Hemingway", "Tolkien", "Dickens"], answer: 0 },
+    { q: "Question 5: Which element has symbol 'O'?", options: ["Oxygen", "Gold", "Iron", "Hydrogen"], answer: 0 },
+    { q: "Question 6: Which is the largest ocean?", options: ["Atlantic", "Indian", "Pacific", "Arctic"], answer: 2 },
+    { q: "Question 7: What is the square root of 16?", options: ["2", "4", "8", "6"], answer: 1 },
+    { q: "Question 8: Which country hosted the 2016 Olympics?", options: ["China", "Brazil", "UK", "Russia"], answer: 1 },
+    { q: "Question 9: What gas do plants absorb?", options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], answer: 2 },
+    { q: "Question 10: Which is the smallest prime number?", options: ["0", "1", "2", "3"], answer: 2 },
+    { q: "Question 11: Who painted the Mona Lisa?", options: ["Michelangelo", "Da Vinci", "Raphael", "Rembrandt"], answer: 1 },
+    { q: "Question 12: What is H2O?", options: ["Water", "Hydrogen", "Oxygen", "Salt"], answer: 0 },
+    { q: "Question 13: What is 10 x 5?", options: ["50", "15", "100", "25"], answer: 0 },
+    { q: "Question 14: Which animal is known as the King of Jungle?", options: ["Lion", "Tiger", "Elephant", "Leopard"], answer: 0 },
+    { q: "Question 15: What is the boiling point of water?", options: ["50°C", "100°C", "90°C", "120°C"], answer: 1 },
+    { q: "Question 16: Which planet is closest to the Sun?", options: ["Mercury", "Venus", "Earth", "Mars"], answer: 0 },
+    { q: "Question 17: Who invented the telephone?", options: ["Edison", "Bell", "Tesla", "Newton"], answer: 1 },
+    { q: "Question 18: Which language is used for web apps?", options: ["Python", "HTML", "C++", "Java"], answer: 1 },
+    { q: "Question 19: What is 15 - 7?", options: ["6", "7", "8", "9"], answer: 2 },
+    { q: "Question 20: Which planet has rings?", options: ["Earth", "Saturn", "Mars", "Jupiter"], answer: 1 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const questionEl = document.getElementById('question');
+const optionsEl = document.getElementById('options');
+const submitBtn = document.getElementById('submitBtn');
+const feedbackEl = document.getElementById('feedback');
+const resultEl = document.getElementById('result');
+
+function loadQuestion() {
+    const q = quizData[currentQuestion];
+    questionEl.textContent = q.q;
+    optionsEl.innerHTML = '';
+    feedbackEl.textContent = '';
+    submitBtn.disabled = false;
+
+    q.options.forEach((option, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<label><input type="radio" name="option" value="${index}"> ${option}</label>`;
+        optionsEl.appendChild(li);
+    });
+
+    if (currentQuestion === quizData.length - 1) {
+        submitBtn.textContent = 'Finish';
+    } else {
+        submitBtn.textContent = 'Submit';
+    }
+}
+
+submitBtn.addEventListener('click', () => {
+    const selectedOption = document.querySelector('input[name="option"]:checked');
+    if (!selectedOption) {
+        alert("Please select an option!");
+        return;
+    }
+
+    submitBtn.disabled = true; // Prevent multiple submissions
+
+    const userAnswer = parseInt(selectedOption.value);
+    const correctAnswer = quizData[currentQuestion].answer;
+
+    if (userAnswer === correctAnswer) {
+        feedbackEl.textContent = "Correct!";
+        feedbackEl.style.color = "green";
+        score++;
+    } else {
+        feedbackEl.textContent = `Wrong! Correct answer: ${quizData[currentQuestion].options[correctAnswer]}`;
+        feedbackEl.style.color = "red";
+    }
+
+    // Move to next question after 1.5 seconds
+    setTimeout(() => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            document.getElementById('quiz').style.display = 'none';
+            resultEl.textContent = `Your Score: ${score} / ${quizData.length}`;
+        }
+    }, 1500);
+});
+
+// Load first question
+loadQuestion();
+</script>
+
+</body>
+</html>
